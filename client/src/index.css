@@ -1,0 +1,945 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #09090b;
+  --bg-surface: #131316;
+  --bg-elevated: #1c1c21;
+  --accent: #f59e0b;
+  --accent-dim: #d97706;
+  --accent-glow: rgba(245, 158, 11, 0.15);
+  --accent-glow-strong: rgba(245, 158, 11, 0.3);
+  --text-primary: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #63637a;
+  --border: #27272e;
+  --border-bright: #3f3f46;
+  --success: #4ade80;
+  --success-dim: rgba(74, 222, 128, 0.12);
+  --error: #f87171;
+  --error-dim: rgba(248, 113, 113, 0.12);
+  --warning: #fbbf24;
+  --info: #f59e0b;
+  --info-dim: rgba(245, 158, 11, 0.12);
+  --row-hover: rgba(255, 255, 255, 0.03);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Mono font class for code/terminal contexts */
+.font-mono {
+  font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-glow-strong);
+  color: var(--text-primary);
+}
+
+/* Event fade-in animation */
+@keyframes event-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.event-row {
+  animation: event-in 0.2s ease-out;
+}
+
+/* Subtle pulse for live indicators */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Glow text */
+.text-glow {
+  text-shadow: 0 0 12px var(--accent-glow-strong), 0 0 4px var(--accent-glow);
+}
+
+/* Row hover left accent */
+.row-accent-hover {
+  border-left: 2px solid transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.row-accent-hover:hover {
+  border-left-color: var(--accent);
+  background-color: var(--row-hover);
+}
+
+/* Button base */
+.btn-ghost {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Dialog overlay */
+.dialog-overlay {
+  backdrop-filter: blur(4px);
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* Dialog panel */
+.dialog-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 80px rgba(245, 158, 11, 0.04);
+}
+
+/* Input focus ring */
+.input-field {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  caret-color: var(--accent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field:focus {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 1px var(--accent-glow);
+  outline: none;
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+/* Primary button */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 24px var(--accent-glow-strong);
+  filter: brightness(1.1);
+}
+
+.btn-primary:disabled {
+  background-color: var(--accent-dim);
+  box-shadow: none;
+  filter: none;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge-success {
+  background-color: var(--success-dim);
+  color: var(--success);
+}
+
+.badge-muted {
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+/* Toast slide in */
+@keyframes toast-slide-in {
+  from { opacity: 0; transform: translateX(40px) scale(0.95); filter: blur(2px); }
+  to { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+
+.toast-slide-in {
+  animation: toast-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Toast slide out */
+@keyframes toast-slide-out {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(40px) scale(0.95); }
+}
+
+.toast-slide-out {
+  animation: toast-slide-out 0.3s ease-in forwards;
+}
+
+/* Context menu pop in */
+@keyframes context-menu-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.context-menu-in {
+  animation: context-menu-in 0.15s ease-out;
+}
+
+/* Autocomplete suggestion */
+.autocomplete-ghost {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Subtle noise overlay */
+.noise-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  opacity: 0.015;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  z-index: 9999;
+}
+
+/* CRT scan lines overlay */
+.crt-scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  z-index: 9998;
+}
+
+/* Subtle screen vignette */
+.vignette::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 65%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  z-index: 9997;
+}
+
+/* Title flicker */
+@keyframes title-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+  97% { opacity: 1; }
+}
+
+.title-flicker {
+  animation: title-flicker 8s ease-in-out infinite;
+}
+
+/* Heartbeat ping */
+@keyframes heartbeat-ping {
+  0% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0; transform: scale(2.5); }
+  100% { opacity: 0; transform: scale(2.5); }
+}
+
+.heartbeat-ring {
+  animation: heartbeat-ping 1.5s ease-out;
+}
+
+/* Status bar glow line */
+@keyframes glow-line {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.glow-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-glow) 25%,
+    var(--accent) 50%,
+    var(--accent-glow) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: glow-line 4s linear infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COSMETIC UPGRADES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Animated grid background — subtle cyan grid that slowly drifts */
+.grid-bg {
+  position: relative;
+}
+
+.grid-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image:
+    linear-gradient(var(--accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 75%);
+  z-index: -1;
+}
+
+/* Selected row glow — for active/selected agent rows */
+.row-selected-glow {
+  box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.04), 0 0 1px rgba(245, 158, 11, 0.1);
+}
+
+/* Terminal cursor blink */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: cursor-blink 1.1s step-end infinite;
+}
+
+/* Prompt glow pulse — subtle breathing glow on the command prompt chevron */
+@keyframes prompt-breathe {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--accent-glow)); }
+  50% { filter: drop-shadow(0 0 6px var(--accent-glow-strong)); }
+}
+
+.prompt-breathe {
+  animation: prompt-breathe 3s ease-in-out infinite;
+}
+
+/* Connect dialog entrance */
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.dialog-rise {
+  animation: dialog-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ASCII banner typewriter reveal */
+@keyframes ascii-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.ascii-reveal {
+  animation: ascii-reveal 0.8s steps(20, end) 0.2s both;
+}
+
+/* Fade-in for subtitle under banner */
+@keyframes subtitle-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.subtitle-fade {
+  animation: subtitle-fade 0.4s ease-out 0.9s both;
+}
+
+/* Tab underline glow effect */
+.tab-glow-active {
+  position: relative;
+}
+
+.tab-glow-active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow-strong), 0 0 16px var(--accent-glow);
+  border-radius: 1px;
+}
+
+/* Section header gradient — subtle gradient on panel headers */
+.header-gradient {
+  background: linear-gradient(
+    180deg,
+    var(--bg-surface) 0%,
+    rgba(19, 19, 22, 0.6) 100%
+  );
+}
+
+/* Event type icon glow */
+.event-icon-success { filter: drop-shadow(0 0 3px rgba(74, 222, 128, 0.4)); }
+.event-icon-error { filter: drop-shadow(0 0 3px rgba(248, 113, 113, 0.4)); }
+.event-icon-info { filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.3)); }
+
+/* Agent status dot with outer glow ring */
+@keyframes status-glow {
+  0%, 100% { box-shadow: 0 0 3px currentColor, 0 0 6px currentColor; }
+  50% { box-shadow: 0 0 4px currentColor, 0 0 10px currentColor; }
+}
+
+.status-dot-glow {
+  animation: status-glow 2.5s ease-in-out infinite;
+}
+
+/* Subtle border glow on focused panels */
+.panel-focus-glow {
+  box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.06);
+}
+
+/* Count badge pop-in */
+@keyframes badge-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.badge-pop {
+  animation: badge-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover glow for interactive elements */
+.hover-glow:hover {
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.08);
+}
+
+/* Accent underline on table column headers */
+.col-header {
+  position: relative;
+}
+
+.col-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.col-header:hover::after {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TABLE & PANEL UPGRADES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Row slide-in entrance animation */
+@keyframes row-slide-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.row-enter {
+  animation: row-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Row hover scanline sweep */
+.row-scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.row-scanline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.08) 30%,
+    rgba(245, 158, 11, 0.15) 50%,
+    rgba(245, 158, 11, 0.08) 70%,
+    transparent 100%
+  );
+  transition: none;
+  pointer-events: none;
+}
+
+.row-scanline:hover::after {
+  left: 140%;
+  transition: left 0.5s ease-out;
+}
+
+/* Stronger selected row glow */
+.row-selected-active {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.05) 40%, rgba(245, 158, 11, 0.02) 100%) !important;
+  box-shadow: inset 3px 0 20px rgba(245, 158, 11, 0.15), 0 0 1px rgba(245, 158, 11, 0.3);
+  border-left: 2px solid var(--accent) !important;
+}
+
+/* Table header with bottom glow accent */
+.table-header-glow {
+  position: relative;
+}
+
+.table-header-glow::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.25) 15%,
+    rgba(245, 158, 11, 0.5) 50%,
+    rgba(245, 158, 11, 0.25) 85%,
+    transparent 100%
+  );
+}
+
+/* Event log prefix tag — subtle glow, no box */
+.event-tag {
+  text-shadow: 0 0 6px currentColor;
+}
+
+/* Event row type tints — soft left-edge glow */
+.event-tint-success { background: linear-gradient(90deg, rgba(74, 222, 128, 0.06) 0%, transparent 25%); }
+.event-tint-error { background: linear-gradient(90deg, rgba(248, 113, 113, 0.07) 0%, transparent 25%); }
+.event-tint-info { background: linear-gradient(90deg, rgba(245, 158, 11, 0.05) 0%, transparent 25%); }
+.event-tint-job { background: linear-gradient(90deg, rgba(245, 158, 11, 0.03) 0%, transparent 20%); }
+
+/* Job output block styling */
+.job-output-block {
+  border-left: 2px solid rgba(217, 119, 6, 0.5);
+  padding-left: 10px;
+  margin: 1px 0;
+}
+
+.job-output-block-error {
+  border-left: 2px solid rgba(248, 113, 113, 0.5);
+  padding-left: 10px;
+  margin: 1px 0;
+}
+
+/* Row hover enhancement */
+.row-accent-hover:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-left-color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   EMPTY STATE ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Radar sweep — rotating sweep line in a circle */
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes radar-ping {
+  0% { opacity: 0.6; transform: scale(0.3); }
+  70% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.radar-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-bright);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.05);
+}
+
+.radar-ring-inner {
+  position: absolute;
+  inset: 25px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.radar-crosshair-h,
+.radar-crosshair-v {
+  position: absolute;
+  background: var(--border);
+}
+
+.radar-crosshair-h {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.radar-crosshair-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.radar-sweep-line {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: radar-sweep 3s linear infinite;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 300deg,
+    rgba(245, 158, 11, 0.05) 330deg,
+    rgba(245, 158, 11, 0.15) 350deg,
+    rgba(245, 158, 11, 0.4) 360deg
+  );
+}
+
+.radar-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent), 0 0 12px var(--accent-glow);
+}
+
+.radar-ping {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  animation: radar-ping 3s ease-out infinite;
+}
+
+/* Radio wave pulse — expanding rings for listeners */
+@keyframes radio-wave {
+  0% { transform: scale(0.5); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.radio-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radio-wave-ring {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  animation: radio-wave 3s ease-out infinite;
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.radio-wave-ring:nth-child(2) { animation-delay: 1s; }
+.radio-wave-ring:nth-child(3) { animation-delay: 2s; }
+
+.radio-center-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent), 0 0 20px var(--accent-glow);
+  z-index: 1;
+}
+
+/* Terminal blink cursor for empty event log */
+@keyframes terminal-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--accent);
+  opacity: 0.6;
+  animation: terminal-blink 1.2s step-end infinite;
+  box-shadow: 0 0 4px var(--accent-glow);
+}
+
+/* Subtle text shimmer for empty state labels */
+@keyframes text-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.text-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--text-muted) 0%,
+    var(--text-secondary) 50%,
+    var(--text-muted) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-shimmer 4s linear infinite;
+}
+
+/* Listener status indicator glow */
+.listener-active-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 4px var(--success), 0 0 8px rgba(74, 222, 128, 0.3);
+  animation: status-glow 2.5s ease-in-out infinite;
+  color: var(--success);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LOGIN DIALOG VISUAL UPGRADES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1. Dialog panel border glow — pulsing cyan border */
+@keyframes dialog-border-glow {
+  0%, 100% { box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 80px rgba(245, 158, 11, 0.04), inset 0 0 30px rgba(245, 158, 11, 0.02), 0 0 2px rgba(245, 158, 11, 0.15); }
+  50% { box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 80px rgba(245, 158, 11, 0.08), inset 0 0 40px rgba(245, 158, 11, 0.04), 0 0 8px rgba(245, 158, 11, 0.25); }
+}
+
+.dialog-panel-glow {
+  animation: dialog-border-glow 4s ease-in-out infinite;
+  border-color: rgba(245, 158, 11, 0.15);
+}
+
+/* 2. HUD corner brackets — L-shaped targeting corners */
+.hud-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.hud-corner::before,
+.hud-corner::after {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.hud-corner::before {
+  width: 16px;
+  height: 1px;
+}
+
+.hud-corner::after {
+  width: 1px;
+  height: 16px;
+}
+
+.hud-corner-tl { top: -1px; left: -1px; }
+.hud-corner-tl::before { top: 0; left: 0; }
+.hud-corner-tl::after { top: 0; left: 0; }
+
+.hud-corner-tr { top: -1px; right: -1px; }
+.hud-corner-tr::before { top: 0; right: 0; }
+.hud-corner-tr::after { top: 0; right: 0; }
+
+.hud-corner-bl { bottom: -1px; left: -1px; }
+.hud-corner-bl::before { bottom: 0; left: 0; }
+.hud-corner-bl::after { bottom: 0; left: 0; }
+
+.hud-corner-br { bottom: -1px; right: -1px; }
+.hud-corner-br::before { bottom: 0; right: 0; }
+.hud-corner-br::after { bottom: 0; right: 0; }
+
+/* 3. Scan line sweep — horizontal light bar sweeping down the dialog */
+@keyframes dialog-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(calc(var(--panel-h, 600px) + 100%)); }
+}
+
+.dialog-scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.03) 40%,
+    rgba(245, 158, 11, 0.06) 50%,
+    rgba(245, 158, 11, 0.03) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: dialog-scan 4s linear infinite;
+  z-index: 1;
+}
+
+/* 4. Staggered form entrance — fields fade in sequentially after subtitle */
+@keyframes field-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.field-stagger-1 { animation: field-fade-in 0.4s ease-out 1.1s both; }
+.field-stagger-2 { animation: field-fade-in 0.4s ease-out 1.25s both; }
+.field-stagger-3 { animation: field-fade-in 0.4s ease-out 1.4s both; }
+.field-stagger-4 { animation: field-fade-in 0.4s ease-out 1.55s both; }
+.field-stagger-5 { animation: field-fade-in 0.4s ease-out 1.7s both; }
+
+/* 5. Button hover sweep — light bar sweeps across on hover */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 30%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.2) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: none;
+}
+
+.btn-sweep:hover::after {
+  left: 140%;
+  transition: left 0.5s ease-out;
+}
+
+.btn-sweep:disabled::after {
+  display: none;
+}
+
+/* 6. Secure channel blinking indicator dot */
+@keyframes secure-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.secure-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 4px var(--success), 0 0 8px rgba(74, 222, 128, 0.3);
+  animation: secure-blink 2s ease-in-out infinite;
+}
+
+/* 7. ASCII banner reflection */
+.ascii-reflection {
+  transform: scaleY(-1);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 60%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 60%);
+  opacity: 0.3;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 8. Enhanced error state — left accent bar + shake on appear */
+@keyframes error-shake {
+  0% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(5px); }
+  45% { transform: translateX(-4px); }
+  60% { transform: translateX(3px); }
+  75% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+.error-box {
+  border-left: 3px solid var(--error);
+  animation: error-shake 0.4s ease-out;
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=Paradigm C2 Server
+After=network.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+
+[Service]
+Type=notify
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/bin/paradigm-server --config %h/.config/paradigm/paradigm.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

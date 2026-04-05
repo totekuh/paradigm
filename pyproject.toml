@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paradigm"
+version = "1.0.0"
+description = "Lightweight C2 framework for authorized penetration testing"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "tr1x" },
+]
+dependencies = [
+    "Flask>=2.0",
+    "flask-socketio>=5.3",
+    "flask-cors>=4.0",
+    "psutil>=5.8",
+    "termcolor>=1.1",
+    "requests>=2.20.0",
+]
+
+[project.urls]
+
+[project.scripts]
+paradigm = "paradigm.main:main"
+paradigm-server = "paradigm.main:server_main"
+
+[tool.pytest.ini_options]
+markers = [
+    "e2e: end-to-end tests requiring winbox + Windows VM",
+]
+
+[tool.setuptools.package-data]
+paradigm = ["server/stagers/*.ps1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

@@ -1,0 +1,18 @@
+venv
+build
+dist
+__pycache__
+src/*egg-info
+src/paradigm/ui
+tests/_uploads
+node_modules
+.coverage
+ROADMAP.md
+CLAUDE.md
+
+# Web client
+client/node_modules
+client/dist
+.idea
+scripts/
+

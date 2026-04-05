@@ -43,3 +43,16 @@ try:
         LISTENER_STAGERS["smb"].append("shellcode")
 except (ImportError, FileNotFoundError):
     pass
+
+try:
+    from paradigm.server.stagers.shellcode_linux import compute_linux_shellcode_variants, get_linux_shellcode
+    STAGER_TYPES["shellcode_linux"] = {
+        "get_stager": get_linux_shellcode,
+        "compute_oneliners": compute_linux_shellcode_variants,
+        "label": "Shellcode (Linux)",
+        "platform": "linux",
+        "description": "Position-independent x64 Linux agent — fileless execution via memfd",
+    }
+    LISTENER_STAGERS["http"].append("shellcode_linux")
+except (ImportError, FileNotFoundError):
+    pass

@@ -19,6 +19,7 @@ const AGENTS: Agent[] = [
     arch: "x64",
     proc: "powershell",
     sleep: 2,
+    os: "windows",
   },
   {
     id: "bbbb-4444-5555-6666",
@@ -33,6 +34,7 @@ const AGENTS: Agent[] = [
     arch: "x64",
     proc: "powershell",
     sleep: 2,
+    os: "windows",
   },
 ];
 
@@ -95,6 +97,7 @@ describe("ParadigmClient resolution helpers", () => {
         arch: "x64",
         proc: "powershell",
         sleep: 2,
+        os: "windows",
       },
     ];
     // "12345678" is all digits, int=12345678, way out of index range

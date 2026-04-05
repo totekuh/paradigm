@@ -16,6 +16,7 @@ const AGENTS: Agent[] = [
     arch: "x64",
     proc: "powershell",
     sleep: 2,
+    os: "windows",
   },
   {
     id: "bbbb-4444-5555-6666",
@@ -30,6 +31,7 @@ const AGENTS: Agent[] = [
     arch: "x64",
     proc: "powershell",
     sleep: 2,
+    os: "windows",
   },
 ];
 

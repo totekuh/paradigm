@@ -60,6 +60,7 @@ class BaseListener(ABC):
         pid = data.get("pid", "unknown")
         arch = data.get("arch", "unknown")
         proc = data.get("proc", "unknown")
+        os_type = data.get("os", "windows")
         sleep = data.get("sleep", 2)
 
         agent_id = str(uuid4())
@@ -71,6 +72,7 @@ class BaseListener(ABC):
             "pid": pid,
             "arch": arch,
             "proc": proc,
+            "os": os_type,
             "sleep": sleep,
             "ip": remote_addr,
             "first_seen": now(),
@@ -104,6 +106,7 @@ class BaseListener(ABC):
             "cwd": data.get("cwd", self.agents[agent_id].get("cwd")),
             "arch": data.get("arch", self.agents[agent_id].get("arch")),
             "proc": data.get("proc", self.agents[agent_id].get("proc")),
+            "os": data.get("os", self.agents[agent_id].get("os", "windows")),
             "sleep": data.get("sleep", self.agents[agent_id].get("sleep")),
             "last_seen": now(),
         })

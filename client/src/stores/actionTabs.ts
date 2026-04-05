@@ -801,10 +801,11 @@ export function extractPathFromDownloadOp(op: string): string | null {
   return op.substring(DOWNLOAD_OP_PREFIX.length, end);
 }
 
-// Get the filename from a full Windows path
+// Get the filename from a full Windows path (handles both \ and / separators)
 export function filenameFromPath(path: string): string {
-  const lastSlash = path.lastIndexOf("\\");
-  return lastSlash >= 0 ? path.substring(lastSlash + 1) : path;
+  const normalized = path.replace(/\//g, "\\");
+  const lastSlash = normalized.lastIndexOf("\\");
+  return lastSlash >= 0 ? normalized.substring(lastSlash + 1) : normalized;
 }
 
 // Build the PowerShell command to upload (write) a file on the agent
@@ -830,7 +831,7 @@ export function joinWindowsPath(base: string, child: string): string {
 
 // Parse CSV output from Get-ChildItem ... | ConvertTo-Csv
 export function parseGetChildItem(raw: string): FileEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: FileEntry[] = [];
 
   // Find header line (starts with "Mode" quoted)
@@ -870,7 +871,7 @@ export function parseGetChildItem(raw: string): FileEntry[] {
 
 // Parse CSV output from Get-PSDrive -PSProvider FileSystem
 export function parseDriveList(raw: string): DriveEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: DriveEntry[] = [];
 
   const headerIdx = lines.findIndex((l) => l.trim().startsWith('"Name"'));
@@ -918,7 +919,7 @@ function parseColumns(sepLine: string): number[] {
 }
 
 export function parseTasklist(raw: string): ProcessEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: ProcessEntry[] = [];
 
   // Find the separator line to determine column positions
@@ -953,7 +954,7 @@ export function parseTasklist(raw: string): ProcessEntry[] {
 }
 
 export function parseNetstat(raw: string): NetstatEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: NetstatEntry[] = [];
 
   // Find the header line (trimmed line starts with "Proto")
@@ -1025,7 +1026,7 @@ export function parseCsvLine(line: string): string[] {
 // Parse column-based output from: whoami /priv
 // Uses === separator line to determine column positions (same as parseTasklist)
 export function parseWhoamiPriv(raw: string): PrivilegeEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: PrivilegeEntry[] = [];
 
   const sepIdx = lines.findIndex((l) => l.trimEnd().startsWith("==="));
@@ -1053,7 +1054,7 @@ export function parseWhoamiPriv(raw: string): PrivilegeEntry[] {
 // Parse CSV output from: Get-CimInstance Win32_Service | Select Name,DisplayName,State,PathName,ProcessId | ConvertTo-Csv
 // Header: "Name","DisplayName","State","PathName","ProcessId"
 export function parseServicesCsv(raw: string): ServiceEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: ServiceEntry[] = [];
 
   // Find header line
@@ -1087,7 +1088,7 @@ export function parseServicesCsv(raw: string): ServiceEntry[] {
 // Backward compat: also parse sc.exe query output
 export function parseScQuery(raw: string): ServiceEntry[] {
   const entries: ServiceEntry[] = [];
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
 
   let name = "";
   let displayName = "";
@@ -1132,7 +1133,7 @@ export function parseScQuery(raw: string): ServiceEntry[] {
 // Parse CSV output from: schtasks /query /fo CSV /v
 // Key headers: "TaskName","Status","Next Run Time","Task To Run","Run As User"
 export function parseSchtasks(raw: string): ScheduledTaskEntry[] {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   const entries: ScheduledTaskEntry[] = [];
   const seen = new Set<string>();
 

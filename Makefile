@@ -1,7 +1,7 @@
 SHELL := bash
 NVM_SOURCE := export NVM_DIR="$$HOME/.nvm" && [ -s "$$NVM_DIR/nvm.sh" ] && . "$$NVM_DIR/nvm.sh";
 
-build: client-install client-build agent stager
+build: client-install client-build agent stager agent-linux stager-linux
 
 agent:
 	@echo "[agent] Compiling native agent..."
@@ -16,6 +16,18 @@ stager:
 	nasm -f bin -o build/stager.bin src/paradigm/server/stagers/stager.asm
 	@echo "[stager] Built build/stager.bin ($$(wc -c < build/stager.bin) bytes)"
 
+agent-linux:
+	@echo "[agent-linux] Compiling Linux agent..."
+	mkdir -p build
+	gcc -O2 -s -o build/agent_linux src/paradigm/server/stagers/agent_linux.c
+	@echo "[agent-linux] Built build/agent_linux ($$(stat -c%s build/agent_linux) bytes)"
+
+stager-linux:
+	@echo "[stager-linux] Assembling Linux stager..."
+	mkdir -p build
+	nasm -f bin -o build/stager_linux.bin src/paradigm/server/stagers/stager_linux.asm
+	@echo "[stager-linux] Built build/stager_linux.bin ($$(wc -c < build/stager_linux.bin) bytes)"
+
 install: build
 	@echo "[1/8] Installing Python package..."
 	pipx install --force .
@@ -28,6 +40,8 @@ install: build
 	cp -f build/agent_x64.exe ~/.local/share/paradigm/ 2>/dev/null || true
 	cp -f build/agent_x86.exe ~/.local/share/paradigm/ 2>/dev/null || true
 	cp -f build/stager.bin ~/.local/share/paradigm/ 2>/dev/null || true
+	cp -f build/agent_linux ~/.local/share/paradigm/ 2>/dev/null || true
+	cp -f build/stager_linux.bin ~/.local/share/paradigm/ 2>/dev/null || true
 	rm -f ~/.local/share/paradigm/dist/index.html
 	rm -f ~/.local/share/paradigm/dist/vite.svg
 	rm -rf ~/.local/share/paradigm/dist/assets
@@ -134,4 +148,4 @@ clean:
 	rm -rf .pytest_cache/
 	rm -rf tests/.pytest_cache/
 
-.PHONY: build agent stager install uninstall purge enable test test-e2e test-all client-install client-dev client-build client-deploy test-client setup-node clean
+.PHONY: build agent stager agent-linux stager-linux install uninstall purge enable test test-e2e test-all client-install client-dev client-build client-deploy test-client setup-node clean

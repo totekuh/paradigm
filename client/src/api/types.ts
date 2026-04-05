@@ -6,6 +6,7 @@ export interface Agent {
   pid: number;
   arch: string;
   proc: string;
+  os: string;
   sleep: number;
   ip: string;
   first_seen: string;

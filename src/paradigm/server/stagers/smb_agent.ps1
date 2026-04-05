@@ -3,6 +3,8 @@
     $sleepTime = 2
     $failCount = 0
     $maxFails  = 5
+    $maxOutput = 512000  # truncate command output beyond 500 KB to avoid OOM / JSON errors
+    $maxUploadBytes = 50 * 1024 * 1024  # 50 MB upload cap (base64 expands ~1.33x)
 
     $pipeStream = $null
     $reader     = $null
@@ -44,9 +46,13 @@
     }
 
     function Invoke-UploadFile($filePath) {
+        $fileInfo = Get-Item $filePath
+        if ($fileInfo.Length -gt $maxUploadBytes) {
+            throw "File too large ($([math]::Round($fileInfo.Length / 1MB, 1)) MB). Max upload size is $([math]::Round($maxUploadBytes / 1MB)) MB."
+        }
         $bytes    = [System.IO.File]::ReadAllBytes($filePath)
         $b64      = [Convert]::ToBase64String($bytes)
-        $baseName = (Get-Item $filePath).Name
+        $baseName = $fileInfo.Name
         $resp = Send-Receive @{
             action   = "upload"
             filename = $baseName
@@ -56,6 +62,10 @@
     }
 
     function Post-Result($id, $ok, $result) {
+        # Truncate oversized output to prevent JSON serialization failures
+        if ($result -and $result.Length -gt $maxOutput) {
+            $result = $result.Substring(0, $maxOutput) + "`n`n[...truncated at $maxOutput chars]"
+        }
         $cwd = (Get-Location).Path
         $resp = Send-Receive @{
             action = "outwards"
@@ -222,7 +232,9 @@
                 Write-Host "Pipe unreachable $maxFails times in a row. Exiting."
                 break
             }
-            Start-Sleep -Seconds 2
+            # Exponential backoff capped at 60s: sleepTime * 2^(failCount-1)
+            $backoff = [math]::Min($sleepTime * [math]::Pow(2, $failCount - 1), 60)
+            Start-Sleep -Seconds $backoff
         }
         finally {
             if ($pipeStream) {

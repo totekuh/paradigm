@@ -3,7 +3,7 @@ import { io, Socket } from "socket.io-client";
 let socket: Socket | null = null;
 
 export function connectSocket(serverUrl: string, token?: string | null): Socket {
-  if (socket?.connected) {
+  if (socket) {
     socket.disconnect();
   }
 

@@ -595,18 +595,24 @@ class ParadigmServer:
             f = request.files["file"]
             if not f.filename or not f.filename.lower().endswith(".ps1"):
                 return jsonify({"error": "only .ps1 files allowed"}), 400
+            safe_name = os.path.basename(f.filename)
+            if not safe_name or not safe_name.lower().endswith(".ps1"):
+                return jsonify({"error": "invalid filename"}), 400
             _scripts_dir.mkdir(parents=True, exist_ok=True)
-            dest = _scripts_dir / f.filename
+            dest = _scripts_dir / safe_name
             f.save(str(dest))
-            return jsonify({"name": f.filename, "size": dest.stat().st_size})
+            return jsonify({"name": safe_name, "size": dest.stat().st_size})
 
         @app.route("/scripts/<name>", methods=["DELETE"])
         def delete_script(name):
-            target = _scripts_dir / name
+            safe_name = os.path.basename(name)
+            target = (_scripts_dir / safe_name).resolve()
+            if not str(target).startswith(str(_scripts_dir.resolve()) + os.sep):
+                return jsonify({"error": "invalid path"}), 400
             if not target.is_file():
                 return jsonify({"error": "not found"}), 404
             target.unlink()
-            return jsonify({"status": "deleted", "name": name})
+            return jsonify({"status": "deleted", "name": safe_name})
 
         # === PRIVESC: PrintSpoofer scripts ===
 
@@ -1060,7 +1066,9 @@ class ParadigmServer:
         @app.route("/<path:path>")
         def serve_spa(path):
             # Serve the file if it exists, otherwise fall back to index.html (SPA routing)
-            if (dist / path).is_file():
+            # Resolve to prevent path traversal information leak via .is_file()
+            candidate = (dist / path).resolve()
+            if str(candidate).startswith(str(dist.resolve()) + os.sep) and candidate.is_file():
                 return send_from_directory(str(dist), path)
             return send_from_directory(str(dist), "index.html")
 

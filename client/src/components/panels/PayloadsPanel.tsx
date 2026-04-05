@@ -217,9 +217,19 @@ export function PayloadsPanel() {
                   >
                     {pt.label}
                   </span>
+                  <span
+                    className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded"
+                    style={{
+                      color: pt.platform === "linux" ? "var(--warning)" : "var(--accent)",
+                      backgroundColor: pt.platform === "linux" ? "rgba(251, 191, 36, 0.12)" : "rgba(245, 158, 11, 0.12)",
+                      border: pt.platform === "linux" ? "1px solid rgba(251, 191, 36, 0.25)" : "1px solid rgba(245, 158, 11, 0.25)",
+                    }}
+                  >
+                    {pt.platform}
+                  </span>
                 </div>
                 <span className="text-[10px] font-mono" style={{ color: "var(--text-muted)" }}>
-                  {pt.platform} · {pt.description}
+                  {pt.description}
                 </span>
               </button>
             );

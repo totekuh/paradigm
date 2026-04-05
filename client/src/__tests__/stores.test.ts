@@ -28,6 +28,7 @@ const AGENT: Agent = {
   arch: "x64",
   proc: "powershell",
   sleep: 2,
+  os: "windows",
 };
 
 const LISTENER: Listener = {

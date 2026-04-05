@@ -7,8 +7,10 @@ src/paradigm/ui
 tests/_uploads
 node_modules
 .coverage
+.pytest_cache
 ROADMAP.md
 CLAUDE.md
+.claude/
 
 # Web client
 client/node_modules
@@ -16,3 +18,4 @@ client/dist
 .idea
 scripts/
 
+loader.bin

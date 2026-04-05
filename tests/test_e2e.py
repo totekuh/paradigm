@@ -26,7 +26,7 @@ WINBOX_AVAILABLE = shutil.which("winbox") is not None
 _REPO_DIST = str(Path(__file__).resolve().parent.parent / "client" / "dist")
 
 # Callback IP reachable from the Windows VM — configure per environment
-CALLBACK_IP = os.environ.get("PARADIGM_CALLBACK_IP", "192.168.122.1")
+CALLBACK_IP = os.environ.get("PARADIGM_CALLBACK_IP", "10.0.0.1")
 
 
 class FullStack:

@@ -610,7 +610,7 @@ class ParadigmServer:
 
         # === PRIVESC: PrintSpoofer scripts ===
 
-        _PRINTSPOOFER_DIR = Path(os.path.expanduser("~/tools/sharp-printspoofer/dist"))
+        _PRINTSPOOFER_DIR = Path(os.environ.get("PARADIGM_PRINTSPOOFER_DIR", os.path.expanduser("~/tools/sharp-printspoofer/dist")))
 
         @app.route("/privesc/printspoofer", methods=["GET"])
         def privesc_printspoofer():

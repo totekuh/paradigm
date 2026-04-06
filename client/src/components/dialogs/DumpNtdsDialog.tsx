@@ -16,7 +16,7 @@ const WARNINGS = [
 ];
 
 const DEFAULT_TEMP_DIR = "C:\\Windows\\Temp";
-const DEFAULT_TIMEOUT = 600;
+const DEFAULT_TIMEOUT = 1200;
 
 export function DumpNtdsDialog({ onConfirm, onClose }: Props) {
   const [tempDir, setTempDir] = useState(DEFAULT_TEMP_DIR);

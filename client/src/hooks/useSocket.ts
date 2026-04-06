@@ -9,7 +9,7 @@ import { useToastStore } from "../stores/toast";
 import { useChatStore } from "../stores/chat";
 import { useActionTabStore, parseTasklist, parseNetstat, parseServicesCsv, parseScQuery, parseSchtasks, parseWhoamiPriv, parseGetChildItem, parseDriveList, extractPathFromLsOp, buildLsCommand, DOWNLOAD_OP_PREFIX, extractPathFromDownloadOp, UPLOAD_OP_PREFIX, extractPathFromUploadOp, filenameFromPath, isSamDumpDownload, isSamDumpCleanup, isSamDumpRegSave, isLsassDumpOp, isNtdsDumpOp, isSnafflerOp, isPrivescOp } from "../stores/actionTabs";
 import { ParadigmClient } from "../api/client";
-import { resolveJob, rejectJob } from "../lib/jobWaiter";
+import { resolveJob, rejectJob, setJobPoller } from "../lib/jobWaiter";
 import type { Agent, Job, Listener, ChatMessage } from "../api/types";
 import { shortId } from "../lib/utils";
 import { consumePendingDownload } from "../lib/pendingDownloads";
@@ -31,6 +31,10 @@ export function useSocket(serverUrl: string) {
 
     const socket = connectSocket(serverUrl, token);
     connectedRef.current = true;
+
+    // Set up polling fallback for missed WebSocket job_done events
+    const pollerClient = new ParadigmClient(serverUrl, token);
+    setJobPoller((jobId) => pollerClient.getJob(jobId));
 
     socket.on("connect", () => {
       setConnected(true);

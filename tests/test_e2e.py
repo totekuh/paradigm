@@ -92,6 +92,7 @@ def _spawn_agent(api, listener_info):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_registration(full_stack):
     """Spawn agent via winbox, verify it registers."""
@@ -104,6 +105,7 @@ def test_agent_registration(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_exec_whoami(full_stack):
     """Spawn agent, run whoami, verify output."""
@@ -119,6 +121,7 @@ def test_agent_exec_whoami(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_exec_multiple_commands(full_stack):
     """Run several commands sequentially on an agent."""
@@ -140,6 +143,7 @@ def test_agent_exec_multiple_commands(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_failed_command(full_stack):
     """Verify a bad command returns completed/failed status."""
@@ -153,6 +157,7 @@ def test_agent_failed_command(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_full_lifecycle(full_stack):
     """Full lifecycle: spawn agent, list it, task it, delete it."""
@@ -181,6 +186,7 @@ def test_full_lifecycle(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_metadata_fields(full_stack):
     """Verify agent registration populates all expected metadata fields."""
@@ -198,6 +204,7 @@ def test_agent_metadata_fields(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_arch_and_proc(full_stack):
     """Verify agent registration populates arch and proc fields."""
@@ -214,6 +221,7 @@ def test_agent_arch_and_proc(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_hostname_matches_output(full_stack):
     """Verify agent's hostname field matches actual hostname command output."""
@@ -227,6 +235,7 @@ def test_agent_hostname_matches_output(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_username_matches_env(full_stack):
     """Verify agent's username field matches $env:USERNAME."""
@@ -243,6 +252,7 @@ def test_agent_username_matches_env(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_cwd_tracking(full_stack):
     """Verify cwd updates after cd to a different directory."""
@@ -263,6 +273,7 @@ def test_cwd_tracking(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_cwd_persists_across_commands(full_stack):
     """Verify working directory persists across sequential commands."""
@@ -286,6 +297,7 @@ def test_cwd_persists_across_commands(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_file_upload(full_stack):
     """Have the agent create a temp file and upload it via Invoke-UploadFile."""
@@ -323,6 +335,7 @@ def test_file_upload(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_multiple_agents(full_stack):
     """Spawn two agents, verify both register and can be tasked independently."""
@@ -352,6 +365,7 @@ def test_multiple_agents(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_agent_reregisters_after_deletion(full_stack):
     """Delete an agent while it's running; verify it re-registers on next checkin."""
@@ -377,6 +391,7 @@ def test_agent_reregisters_after_deletion(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_queued_jobs_all_complete(full_stack):
     """Queue multiple jobs before the agent processes them, verify all complete."""
@@ -403,6 +418,7 @@ def test_queued_jobs_all_complete(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_cancel_pending_job_e2e(full_stack):
     """Enqueue jobs while agent is busy, cancel them, verify they never execute."""
@@ -435,6 +451,7 @@ def test_cancel_pending_job_e2e(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_cancel_nonexistent_job_e2e(full_stack):
     """cancel_job on a nonexistent ID raises HTTPError."""
@@ -445,6 +462,7 @@ def test_cancel_nonexistent_job_e2e(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_status_cancelled_counter_e2e(full_stack):
     """Verify /status cancelled counter increments after cancelling a job."""
@@ -465,6 +483,7 @@ def test_status_cancelled_counter_e2e(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_status_reflects_state(full_stack):
     """Verify /status counters match actual state."""
@@ -489,6 +508,7 @@ def test_status_reflects_state(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_large_output(full_stack):
     """Run a command that produces substantial output."""
@@ -507,6 +527,7 @@ def test_large_output(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_powershell_pipeline(full_stack):
     """Test a multi-stage PowerShell pipeline."""
@@ -530,6 +551,7 @@ def test_powershell_pipeline(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_env_vars(full_stack):
     """Read multiple environment variables."""
@@ -556,6 +578,7 @@ def test_env_vars(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_event_callbacks_with_real_agent(full_stack):
     """Verify on_event fires agent_new and job_done with a real agent."""
@@ -595,6 +618,7 @@ def test_event_callbacks_with_real_agent(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_second_listener(full_stack):
     """Create a second listener, spawn an agent on it, verify it works."""
@@ -632,6 +656,7 @@ def test_second_listener(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_kill_agent(full_stack):
     """Send __kill__ to agent, verify it stops checking in and is marked killed."""
@@ -884,6 +909,7 @@ def test_listener_crud(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_secretsdump(full_stack):
     """Save registry hives on agent, base64-encode them, post to /secretsdump."""
@@ -938,6 +964,7 @@ def test_secretsdump(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_lsassdump(full_stack):
     """Dump LSASS on agent via comsvcs.dll, base64-encode, post to /lsassdump."""
@@ -1113,7 +1140,6 @@ def test_privesc_printspoofer_exe_unknown_404(full_stack):
 
 
 @pytest.mark.e2e
-@pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_stager_script_served(full_stack):
     """Download the stager script from the listener and verify its content."""
     import requests as req
@@ -1123,8 +1149,9 @@ def test_stager_script_served(full_stack):
     callback_host = listener_info["callback_host"]
     callback_port = listener_info["callback_port"]
 
-    # Download agent.ps1 from the listener
-    r = req.get(f"http://{CALLBACK_IP}:{callback_port}/agent.ps1", timeout=5)
+    # Download agent.ps1 from the listener (use 127.0.0.1 since the listener
+    # binds on 0.0.0.0 and the callback IP may not be a local interface)
+    r = req.get(f"http://127.0.0.1:{callback_port}/agent.ps1", timeout=5)
     assert r.status_code == 200
     script = r.text
 
@@ -1138,6 +1165,7 @@ def test_stager_script_served(full_stack):
 
 
 @pytest.mark.e2e
+@pytest.mark.winbox
 @pytest.mark.skipif(not WINBOX_AVAILABLE, reason="winbox not found")
 def test_tls_pinning_rejects_wrong_cert():
     """Agent pinned to listener 1's cert cannot connect to listener 2.

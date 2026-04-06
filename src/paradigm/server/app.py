@@ -258,6 +258,7 @@ class ParadigmServer:
 
         # Login rate limiting: per-IP tracking
         _login_attempts: dict[str, list[float]] = {}  # ip -> [timestamps]
+        _login_lock = threading.Lock()
         _LOGIN_WINDOW = 60.0   # seconds
         _LOGIN_MAX = 5         # max attempts per window
 
@@ -268,10 +269,12 @@ class ParadigmServer:
             now_ts = time.monotonic()
 
             # Clean old entries and check rate limit
-            attempts = _login_attempts.get(client_ip, [])
-            attempts = [t for t in attempts if now_ts - t < _LOGIN_WINDOW]
-            if len(attempts) >= _LOGIN_MAX:
-                return jsonify({"error": "too many login attempts, try again later"}), 429
+            with _login_lock:
+                attempts = _login_attempts.get(client_ip, [])
+                attempts = [t for t in attempts if now_ts - t < _LOGIN_WINDOW]
+                if len(attempts) >= _LOGIN_MAX:
+                    _login_attempts[client_ip] = attempts
+                    return jsonify({"error": "too many login attempts, try again later"}), 429
 
             data = request.get_json(silent=True) or {}
             username = data.get("username")
@@ -280,11 +283,15 @@ class ParadigmServer:
                 return jsonify({"error": "missing username or password"}), 400
             token = self.auth.authenticate(username, password)
             if not token:
-                attempts.append(now_ts)
-                _login_attempts[client_ip] = attempts
+                with _login_lock:
+                    attempts = _login_attempts.get(client_ip, [])
+                    attempts = [t for t in attempts if now_ts - t < _LOGIN_WINDOW]
+                    attempts.append(now_ts)
+                    _login_attempts[client_ip] = attempts
                 return jsonify({"error": "invalid credentials"}), 401
             # Clear attempts on successful login
-            _login_attempts.pop(client_ip, None)
+            with _login_lock:
+                _login_attempts.pop(client_ip, None)
             return jsonify({"token": token, "username": username})
 
         @app.route("/auth/verify", methods=["GET"])
@@ -625,7 +632,7 @@ class ParadigmServer:
             for name in ("Invoke-PrintSpooferLocal.ps1", "Invoke-SpoolSample.ps1"):
                 fpath = _PRINTSPOOFER_DIR / name
                 if not fpath.is_file():
-                    return jsonify({"error": f"{name} not found at {_PRINTSPOOFER_DIR}"}), 404
+                    return jsonify({"error": f"{name} not found — set PARADIGM_PRINTSPOOFER_DIR or run 'make install'"}), 404
                 files[name] = fpath.read_text(encoding="utf-8")
             return jsonify(files)
 

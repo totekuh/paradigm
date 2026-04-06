@@ -4,7 +4,7 @@ __PARADIGM_TLS_INIT__
     $failCount = 0
     $maxFails  = 5
     $maxOutput = 512000  # truncate command output beyond 500 KB to avoid OOM / JSON errors
-    $maxUploadBytes = 50 * 1024 * 1024  # 50 MB upload cap (base64 expands ~1.33x)
+    $maxUploadBytes = 200 * 1024 * 1024  # 200 MB upload cap (base64 expands ~1.33x)
     $uaHeaders = @{ "User-Agent" = "__PARADIGM_USER_AGENT__" }
 
     function Invoke-UploadFile($filePath) {

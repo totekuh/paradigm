@@ -29,6 +29,7 @@ paradigm-server = "paradigm.main:server_main"
 [tool.pytest.ini_options]
 markers = [
     "e2e: end-to-end tests requiring winbox + Windows VM",
+    "winbox: tests that need a live winbox agent (skip with -k 'not winbox')",
 ]
 
 [tool.setuptools.package-data]

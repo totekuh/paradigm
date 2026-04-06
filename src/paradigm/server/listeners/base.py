@@ -124,43 +124,46 @@ class BaseListener(ABC):
         if not agent_id or agent_id not in self.agents:
             return {"action": "re-register"}
 
-        rotations = 0
-        while self.queue:
-            jid = self.queue[0]
-            job = self.jobs.get(jid)
-            if not job:
-                self.queue.popleft()
-                rotations = 0
-                continue
+        dispatched_job = None
+        with self.job_lock:
+            rotations = 0
+            while self.queue:
+                jid = self.queue[0]
+                job = self.jobs.get(jid)
+                if not job:
+                    self.queue.popleft()
+                    rotations = 0
+                    continue
 
-            if job.get("agent_id") and job["agent_id"] != agent_id:
-                self.queue.rotate(-1)
-                rotations += 1
-                if rotations >= len(self.queue):
-                    break
-                continue
+                if job.get("agent_id") and job["agent_id"] != agent_id:
+                    self.queue.rotate(-1)
+                    rotations += 1
+                    if rotations >= len(self.queue):
+                        break
+                    continue
 
-            dispatched_job = None
-            with self.job_lock:
                 if job["status"] == "pending":
                     job["status"] = "dispatched"
                     job["dispatched_at"] = now()
                     self.queue.popleft()
                     dispatched_job = job
+                    break
                 elif job["status"] in ("completed", "failed", "cancelled"):
                     self.queue.popleft()
+                    continue
                 else:
                     break
-            if dispatched_job:
-                if self.db:
-                    self.db.save_job(dispatched_job)
-                op_preview = dispatched_job["op"][:80].replace("\n", "\\n")
-                print(colored("[DISPATCH]", "cyan"),
-                      f'{dispatched_job["id"][:8]}… → {agent_id[:8]}… op="{op_preview}"')
-                return {
-                    "id": dispatched_job["id"],
-                    "op": dispatched_job["op"],
-                }
+
+        if dispatched_job:
+            if self.db:
+                self.db.save_job(dispatched_job)
+            op_preview = dispatched_job["op"][:80].replace("\n", "\\n")
+            print(colored("[DISPATCH]", "cyan"),
+                  f'{dispatched_job["id"][:8]}… → {agent_id[:8]}… op="{op_preview}"')
+            return {
+                "id": dispatched_job["id"],
+                "op": dispatched_job["op"],
+            }
 
         return None  # no work
 

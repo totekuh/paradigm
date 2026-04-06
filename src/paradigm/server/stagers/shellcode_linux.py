@@ -56,11 +56,10 @@ def _patch_config(elf_bytes: bytes, url: str, sleep_ms: int) -> bytes:
 
 
 def get_linux_shellcode(agent_ip, agent_port, use_tls=False, arch="x64"):
-    """Return raw patched ELF bytes for HTTP transport.
+    """Return raw patched ELF bytes.
 
     Unlike Windows, no donut wrapping is needed — the ELF binary is served
-    directly.  use_tls is accepted for API compatibility but ignored (Linux
-    agent is HTTP-only).
+    directly.
     """
     url = f"http://{agent_ip}:{agent_port}"
 

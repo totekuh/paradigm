@@ -45,6 +45,19 @@ except (ImportError, FileNotFoundError):
     pass
 
 try:
+    from paradigm.server.stagers.native_linux import compute_native_linux_variants, get_native_linux
+    STAGER_TYPES["native_linux"] = {
+        "get_stager": get_native_linux,
+        "compute_oneliners": compute_native_linux_variants,
+        "label": "Native (Linux)",
+        "platform": "linux",
+        "description": "x64 ELF agent — download and execute on target",
+    }
+    LISTENER_STAGERS["http"].append("native_linux")
+except (ImportError, FileNotFoundError):
+    pass
+
+try:
     from paradigm.server.stagers.shellcode_linux import compute_linux_shellcode_variants, get_linux_shellcode
     STAGER_TYPES["shellcode_linux"] = {
         "get_stager": get_linux_shellcode,

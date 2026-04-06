@@ -72,6 +72,13 @@ export interface StagerInfo {
   stager_powershell?: string;
   stager_csharp?: string;
   stager_size?: number;
+  // Native Linux agent (ELF binary deployment one-liners)
+  elf_size?: number;
+  wget_execute?: string;
+  curl_execute?: string;
+  curl_memfd?: string;
+  python_execute?: string;
+  nohup_background?: string;
 }
 
 export interface ServerStatus {

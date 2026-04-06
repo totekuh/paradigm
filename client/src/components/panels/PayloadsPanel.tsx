@@ -34,12 +34,24 @@ const STAGER_SC_VARIANTS: { key: keyof StagerInfo; label: string; description: s
   { key: "stager_csharp", label: "C#", description: "byte[] buf" },
 ];
 
+const LINUX_VARIANTS: { key: keyof StagerInfo; label: string; description: string }[] = [
+  { key: "wget_execute", label: "wget", description: "Download + chmod + execute" },
+  { key: "curl_execute", label: "curl", description: "Download + chmod + execute" },
+  { key: "curl_memfd", label: "Fileless (memfd)", description: "curl | python3 memfd_create — no disk write" },
+  { key: "python_execute", label: "Python", description: "urllib download + execute" },
+  { key: "nohup_background", label: "nohup", description: "Background with nohup, no output" },
+];
+
 function isShellcodeStager(stager: StagerInfo): boolean {
   return !!stager.shellcode_base64;
 }
 
 function hasAsmStager(stager: StagerInfo): boolean {
   return !!stager.stager_base64;
+}
+
+function isNativeLinux(stager: StagerInfo): boolean {
+  return !!stager.elf_size;
 }
 
 export function PayloadsPanel() {
@@ -257,8 +269,8 @@ export function PayloadsPanel() {
         </div>
       )}
 
-      {/* Generated output */}
-      {generatedStager && !isShellcode && (
+      {/* Generated output — PowerShell one-liners */}
+      {generatedStager && !isShellcode && !isNativeLinux(generatedStager) && (
         <>
           <div className="flex items-center gap-2 mb-4 pb-2" style={{ borderBottom: "1px solid var(--border)" }}>
             <span className="text-[10px] font-semibold font-mono uppercase tracking-[0.15em]" style={{ color: "var(--text-muted)" }}>
@@ -269,6 +281,55 @@ export function PayloadsPanel() {
             </span>
           </div>
           {STAGER_VARIANTS.map(({ key, label, description }) => {
+            const text = generatedStager[key] as string;
+            if (!text) return null;
+            const isCopied = copied === key;
+            return (
+              <div key={key} style={{ marginBottom: 20 }}>
+                <div className="flex items-baseline gap-2.5 mb-1.5">
+                  <span className="text-[11px] font-semibold" style={{ color: "var(--text-primary)" }}>{label}</span>
+                  <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{description}</span>
+                </div>
+                <div className="relative">
+                  <pre className="text-[11px] pl-4 pr-16 py-2.5 rounded-lg overflow-x-auto leading-relaxed"
+                    style={{ backgroundColor: "rgba(0, 0, 0, 0.3)", border: "1px solid var(--border)", color: "var(--text-secondary)", boxShadow: "inset 0 1px 3px rgba(0, 0, 0, 0.2)" }}>
+                    {text}
+                  </pre>
+                  <button className="absolute top-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-medium btn-ghost transition-colors"
+                    style={{ color: isCopied ? "var(--success)" : "var(--accent)", backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+                    onClick={() => handleCopy(key, text)}>
+                    {isCopied ? <Check size={10} /> : <Copy size={10} />}
+                    {isCopied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      {/* Generated output — Native Linux one-liners */}
+      {generatedStager && isNativeLinux(generatedStager) && (
+        <>
+          <div className="flex items-center justify-between mb-4 pb-2" style={{ borderBottom: "1px solid var(--border)" }}>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold font-mono uppercase tracking-[0.15em]" style={{ color: "var(--text-muted)" }}>
+                Deployment One-Liners
+              </span>
+              <span className="text-[10px] font-mono" style={{ color: "var(--text-muted)", opacity: 0.6 }}>
+                {generatedStager.url} &middot; {generatedStager.elf_size?.toLocaleString()} bytes
+              </span>
+            </div>
+            <button
+              className="flex items-center gap-1.5 px-3 py-1 rounded text-[10px] font-semibold font-mono uppercase tracking-wider transition-all duration-150"
+              style={{ backgroundColor: "var(--accent-glow)", border: "1px solid var(--accent)", color: "var(--accent)" }}
+              onClick={handleDownloadBin}
+            >
+              <Download size={10} />
+              ELF
+            </button>
+          </div>
+          {LINUX_VARIANTS.map(({ key, label, description }) => {
             const text = generatedStager[key] as string;
             if (!text) return null;
             const isCopied = copied === key;

@@ -528,10 +528,17 @@ class ParadigmServer:
             info = listener.to_dict()
             result = compute_fn(info)
             b64 = result.get("shellcode_base64")
-            if not b64:
+            if b64:
+                import base64 as b64mod
+                raw = b64mod.b64decode(b64)
+            elif stager_entry.get("get_stager"):
+                # Native binary types (e.g. native_linux) — use get_stager directly
+                raw = stager_entry["get_stager"](
+                    agent_ip=info.get("callback_host", "127.0.0.1"),
+                    agent_port=info.get("callback_port", 80),
+                )
+            else:
                 return jsonify({"error": "no binary output for this stager type"}), 400
-            import base64 as b64mod
-            raw = b64mod.b64decode(b64)
             return FlaskResponse(
                 raw,
                 mimetype="application/octet-stream",
